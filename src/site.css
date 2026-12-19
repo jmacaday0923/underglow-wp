@@ -1,0 +1,602 @@
+/* Source for theme/underglow/assets/site.css. Build with `npm run build`. */
+@import "tailwindcss" source(none);
+@source "../theme/underglow";
+@source "../plugin/underglow-core";
+
+@font-face {
+  font-family: "Hedvig Letters Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/hedvig-letters-serif.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("fonts/instrument-sans.woff2") format("woff2");
+}
+
+@theme {
+  --color-slide: #fcf8fb;
+  --color-white: #ffffff;
+  --color-tint: #fbe4ed;
+  --color-ink: #2a1240;
+  --color-soft: #65507a;
+  --color-hairline: #e3d2e4;
+
+  --color-surface: #cdb9e8;
+  --color-epidermis: #b24c9c;
+  --color-dermis: #f48fb4;
+  --color-fat: #fff1f4;
+  --color-muscle: #c9356f;
+
+  --text-hero: clamp(54px, 7.8vw, 112px);
+  --text-hero--line-height: 1.03;
+  --text-section: clamp(38px, 4.45vw, 64px);
+  --text-section--line-height: 1.08;
+  --text-card: clamp(28px, 2.5vw, 36px);
+  --text-card--line-height: 1.14;
+  --text-row: clamp(22px, 1.95vw, 28px);
+  --text-row--line-height: 1.2;
+  --text-large: clamp(18px, 1.46vw, 21px);
+  --text-large--line-height: 1.5;
+  --text-base: 17px;
+  --text-base--line-height: 1.55;
+
+  --font-serif: "Hedvig Letters Serif", Georgia, serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+
+  --radius-control: 6px;
+  --radius-card: 20px;
+
+  --ease-rise: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-depth: cubic-bezier(0.3, 0, 0.1, 1);
+  --ease-arrive: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-slide);
+    color: var(--color-ink);
+    scroll-padding-top: 24px;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-epidermis);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-dermis);
+    color: var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: 16px;
+
+  @media (width >= 768px) {
+    padding-inline: 40px;
+  }
+
+  @media (width >= 1200px) {
+    padding-inline: 80px;
+  }
+}
+
+@utility section-space {
+  padding-block: 80px;
+
+  @media (width >= 1024px) {
+    padding-block: 160px;
+  }
+}
+
+@layer components {
+  .ug-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: var(--radius-control);
+    padding: 11px 28px;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms ease-out;
+  }
+
+  .ug-button-primary {
+    background-color: var(--color-ink);
+    color: var(--color-white);
+  }
+
+  .ug-button-primary:hover {
+    background-color: var(--color-epidermis);
+  }
+
+  .ug-button-quiet {
+    background-color: var(--color-white);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+
+  .ug-button-quiet:hover {
+    background-color: var(--color-tint);
+  }
+
+  .ug-prose > * + * {
+    margin-top: 1em;
+  }
+
+  .ug-prose a {
+    text-decoration: underline;
+  }
+}
+
+/* Hero: the layers rise, deepest first, then the probe descends. */
+@keyframes rise {
+  from {
+    transform: translateY(var(--rise-from, 120px));
+    opacity: 0;
+  }
+}
+
+@keyframes descend {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes arrive {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-layer {
+    animation: rise 1.25s var(--ease-rise) both;
+    animation-delay: calc(var(--depth) * 0.14s);
+  }
+
+  .hero-probe {
+    transform-origin: top;
+    animation: descend var(--descend, 1.6s) linear both;
+    animation-delay: var(--probe-start);
+  }
+
+  .hero-mark {
+    animation: arrive 0.35s var(--ease-arrive) both;
+    animation-delay: calc(var(--probe-start) + var(--descend, 1.6s) * var(--at));
+  }
+
+  .hero-tag {
+    animation: appear 0.35s ease-out both;
+    animation-delay: calc(var(--probe-start) + var(--descend, 1.6s) * var(--at) + 0.1s);
+  }
+
+  /* The editor redraws widgets as you type; replaying the hero each time is noise. */
+  .elementor-editor-active .hero-layer,
+  .elementor-editor-active .hero-probe,
+  .elementor-editor-active .hero-mark,
+  .elementor-editor-active .hero-tag {
+    animation: none;
+  }
+}
+
+@media (width < 768px) {
+  :root {
+    --descend: 1.4s;
+  }
+}
+
+/* Finder: the chosen layer stays in full color, the rest fade back. */
+.finder-skin .skin-layer {
+  transition: opacity 0.7s var(--ease-depth);
+}
+
+.finder-skin[data-active="epidermis"] .skin-layer:not([data-layer="epidermis"], [data-layer="surface"]),
+.finder-skin[data-active="dermis"] .skin-layer:not([data-layer="dermis"]),
+.finder-skin[data-active="fat"] .skin-layer:not([data-layer="fat"]),
+.finder-skin[data-active="muscle"] .skin-layer:not([data-layer="muscle"]) {
+  opacity: 0.28;
+}
+
+.finder-move {
+  transition-duration: 0.7s;
+  transition-timing-function: var(--ease-depth);
+  transition-property: height, top;
+}
+
+.ug-dot {
+  background-color: var(--color-hairline);
+}
+
+label:hover .ug-dot {
+  background-color: color-mix(in oklab, var(--color-dermis) 50%, transparent);
+}
+
+label:has(:checked) .ug-dot[data-dot="epidermis"] {
+  background-color: var(--color-epidermis);
+}
+
+label:has(:checked) .ug-dot[data-dot="dermis"] {
+  background-color: var(--color-dermis);
+}
+
+label:has(:checked) .ug-dot[data-dot="fat"] {
+  background-color: #f5b0ca;
+}
+
+label:has(:checked) .ug-dot[data-dot="muscle"] {
+  background-color: var(--color-muscle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finder-skin .skin-layer,
+  .finder-move {
+    transition: none;
+  }
+}
+
+/*
+ * Elementor layout. These rules sit outside Tailwind's layers on purpose:
+ * Elementor's own CSS is unlayered, so layered rules would lose to it.
+ * They set the variables Elementor's containers read, and the stylesheet
+ * loads after Elementor's. Spacing set in the Elementor panel still wins,
+ * because it is more specific.
+ */
+.ug-section.e-con,
+.ug-section .e-con {
+  --padding-top: 0px;
+  --padding-right: 0px;
+  --padding-bottom: 0px;
+  --padding-left: 0px;
+  --gap: 0px;
+  --row-gap: 0px;
+  --column-gap: 0px;
+  --margin-top: 0px;
+  --margin-bottom: 0px;
+}
+
+.e-con.ug-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1440px;
+  --padding-left: 16px;
+  --padding-right: 16px;
+}
+
+@media (width >= 768px) {
+  .e-con.ug-page {
+    --padding-left: 40px;
+    --padding-right: 40px;
+  }
+}
+
+@media (width >= 1200px) {
+  .e-con.ug-page {
+    --padding-left: 80px;
+    --padding-right: 80px;
+  }
+}
+
+.e-con.ug-space {
+  --padding-top: 80px;
+  --padding-bottom: 80px;
+}
+
+@media (width >= 1024px) {
+  .e-con.ug-space {
+    --padding-top: 160px;
+    --padding-bottom: 160px;
+  }
+
+  .e-con.ug-space-tight {
+    --padding-top: 0px;
+  }
+}
+
+.e-con.ug-space-tight {
+  --padding-top: 0px;
+}
+
+.e-con.ug-tint {
+  background-color: var(--color-tint);
+}
+
+.e-con.ug-honesty {
+  position: relative;
+  overflow: hidden;
+  color: var(--color-white);
+  background: var(--color-muscle) url("img/fibers.svg") center / 100% 100% no-repeat;
+}
+
+.ug-section .elementor-heading-title,
+.ug-hero .elementor-heading-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  color: inherit;
+  text-wrap: balance;
+}
+
+.ug-section .elementor-widget-text-editor,
+.ug-hero .elementor-widget-text-editor {
+  color: inherit;
+}
+
+.ug-section .elementor-widget-text-editor p,
+.ug-hero .elementor-widget-text-editor p {
+  margin: 0;
+}
+
+/* Hero */
+.e-con.ug-hero-copy {
+  --padding-top: 40px;
+}
+
+@media (width >= 1024px) {
+  .e-con.ug-hero-copy {
+    --padding-top: 64px;
+  }
+}
+
+.ug-hero {
+  overflow: hidden;
+}
+
+.ug-hero-title .elementor-heading-title {
+  max-width: 1140px;
+  font-size: var(--text-hero);
+  line-height: var(--text-hero--line-height);
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
+}
+
+@media (width >= 1024px) {
+  .ug-hero-title .elementor-heading-title span {
+    display: block;
+  }
+}
+
+.e-con.ug-hero-row {
+  --flex-direction: column;
+  --gap: 32px;
+  --row-gap: 32px;
+  --margin-top: 32px;
+  --flex-direction: column;
+}
+
+@media (width >= 1024px) {
+  .e-con.ug-hero-row {
+    --gap: 64px;
+    --column-gap: 64px;
+    --margin-top: 48px;
+    --flex-direction: row;
+    --align-items: center;
+  }
+}
+
+.ug-lead {
+  font-size: var(--text-large);
+  line-height: var(--text-large--line-height);
+}
+
+.ug-section .ug-lead,
+.ug-hero .ug-lead {
+  color: var(--color-soft);
+}
+
+.ug-lead-spaced {
+  margin-top: 24px;
+}
+
+.e-con.ug-buttons {
+  --gap: 12px;
+  --row-gap: 12px;
+  --column-gap: 12px;
+  --flex-direction: row;
+  --flex-wrap: wrap;
+  --width: auto;
+}
+
+.elementor-widget-underglow-hero-skin {
+  margin-top: 24px;
+}
+
+@media (width >= 1024px) {
+  .elementor-widget-underglow-hero-skin {
+    margin-top: 8px;
+  }
+}
+
+/* Section headings: title left, intro right on wide screens. */
+.e-con.ug-heading-row {
+  --gap: 20px;
+  --row-gap: 20px;
+  --margin-bottom: 40px;
+  --flex-direction: column;
+}
+
+@media (width >= 1024px) {
+  .e-con.ug-heading-row {
+    --gap: 64px;
+    --column-gap: 64px;
+    --margin-bottom: 64px;
+    --flex-direction: row;
+    --align-items: flex-end;
+    --justify-content: space-between;
+  }
+}
+
+.ug-section-title .elementor-heading-title {
+  max-width: 680px;
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+  letter-spacing: -0.02em;
+}
+
+.ug-narrow .elementor-heading-title {
+  max-width: 520px;
+}
+
+.ug-lead p {
+  max-width: 500px;
+}
+
+.ug-intro p {
+  max-width: 400px;
+}
+
+.ug-section .ug-intro {
+  color: var(--color-soft);
+}
+
+.ug-intro-stacked {
+  margin-top: 20px;
+}
+
+.ug-intro-stacked p {
+  max-width: 700px;
+}
+
+.ug-steps {
+  margin-top: 40px;
+}
+
+@media (width >= 1024px) {
+  .ug-steps {
+    margin-top: 56px;
+  }
+}
+
+/* Two columns: honesty and booking. */
+.e-con.ug-two-columns {
+  --gap: 40px;
+  --row-gap: 40px;
+  --flex-direction: column;
+  position: relative;
+}
+
+@media (width >= 1024px) {
+  .e-con.ug-two-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --gap: 64px;
+    --column-gap: 64px;
+    align-items: start;
+  }
+
+  .e-con.ug-two-columns.ug-center {
+    align-items: center;
+  }
+}
+
+.e-con.ug-stack {
+  --flex-direction: column;
+}
+
+.ug-points ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-serif);
+  font-size: var(--text-row);
+  line-height: var(--text-row--line-height);
+}
+
+.ug-points li {
+  max-width: 620px;
+}
+
+.ug-points li + li {
+  margin-top: 24px;
+}
+
+/* Buttons made with Elementor's own Button widget. */
+.ug-btn .elementor-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  padding: 11px 28px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 150ms ease-out;
+}
+
+.ug-btn-primary .elementor-button {
+  background-color: var(--color-ink);
+  color: var(--color-white);
+}
+
+.ug-btn-primary .elementor-button:hover,
+.ug-btn-primary .elementor-button:focus-visible {
+  background-color: var(--color-epidermis);
+  color: var(--color-white);
+}
+
+.ug-btn-quiet .elementor-button {
+  background-color: var(--color-white);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+
+.ug-btn-quiet .elementor-button:hover,
+.ug-btn-quiet .elementor-button:focus-visible {
+  background-color: var(--color-tint);
+  color: var(--color-ink);
+}
+
+/* Elementor sizes every image to height: auto; the skin layers fill their box. */
+.elementor .skin-layer {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
