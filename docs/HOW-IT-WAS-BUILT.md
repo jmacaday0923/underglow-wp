@@ -111,6 +111,25 @@ This means a clinic could keep the fast Next.js site for visitors and still edit
 
 ---
 
+## Speed
+
+Google PageSpeed Insights on the live site, 19 December 2026:
+
+| | Phone | Desktop |
+| --- | --- | --- |
+| Performance | 100 | 99 |
+| Accessibility | 100 | 100 |
+| Best practices | 100 | 100 |
+| SEO | 66 | 66 |
+| First content on screen | 1.2 s | 0.3 s |
+| Largest content on screen | 1.2 s | 0.3 s |
+| Blocking time | 0 ms | 0 ms |
+| Layout shift | 0 | 0 |
+
+The SEO score is lower on purpose. The site tells search engines not to index it, because it's a concept and not a real clinic. That one check is the only SEO item that fails.
+
+WordPress and Elementor usually make a site slower than a hand-built one. This version scores about the same as the Next.js version because it loads only what the page uses: a small custom theme, fonts stored on the site and no extra plugins on the page.
+
 ## What I tested
 
 On the live site:
@@ -130,4 +149,4 @@ On my test copy of WordPress, Elementor's editor loads the page and all five wid
 
 - The booking form is a demo. It doesn't send anything or reserve a time. A real clinic would connect it to their booking system.
 - It doesn't use Elementor Pro features like popups or theme builder templates. The header and footer are part of the theme instead.
-- Hostinger installs a few of its own plugins on new WordPress sites. I left them as they are. One of them, Hostinger Reach, adds a small script to the page.
+- Hostinger installs a few of its own plugins on new WordPress sites. They're turned off, so they add nothing to the page.
