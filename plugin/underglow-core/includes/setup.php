@@ -4,7 +4,7 @@
 // `wp underglow setup`. Existing content is left alone unless --force is used.
 defined( 'ABSPATH' ) || exit;
 
-const UNDERGLOW_SETUP_VERSION = 1;
+const UNDERGLOW_SETUP_VERSION = 2;
 
 add_action(
 	'wp_loaded',
@@ -31,21 +31,40 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 }
 
 function underglow_setup( bool $force = false ) {
-	update_option( 'underglow_setup_version', UNDERGLOW_SETUP_VERSION );
+	// Elementor checks permissions when site settings change, so the first
+	// run, which happens on a visitor's request, acts as the site's admin.
+	$previous = get_current_user_id();
+	if ( ! current_user_can( 'manage_options' ) ) {
+		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+		if ( ! $admins ) {
+			return;
+		}
+		wp_set_current_user( (int) $admins[0] );
+	}
 
-	underglow_setup_settings();
-	underglow_setup_treatments();
-	underglow_setup_menu();
-	underglow_setup_home( $force );
+	try {
+		underglow_setup_settings();
+		underglow_setup_treatments();
+		underglow_setup_menu();
+		underglow_setup_home( $force );
 
-	if ( class_exists( '\Elementor\Plugin' ) ) {
-		\Elementor\Plugin::$instance->files_manager->clear_cache();
+		if ( class_exists( '\Elementor\Plugin' ) ) {
+			\Elementor\Plugin::$instance->files_manager->clear_cache();
+		}
+
+		// Marked done last, so a setup that fails part way runs again.
+		update_option( 'underglow_setup_version', UNDERGLOW_SETUP_VERSION );
+	} catch ( \Throwable $error ) {
+		error_log( 'Underglow setup stopped: ' . $error->getMessage() );
+	} finally {
+		wp_set_current_user( $previous );
 	}
 }
 
 function underglow_setup_settings() {
 	// A fictional clinic should stay out of search results.
 	update_option( 'blog_public', '0' );
+	update_option( 'blogname', 'Underglow' );
 	update_option( 'blogdescription', 'A website concept for a fictional skin clinic.' );
 	update_option( 'permalink_structure', '/%postname%/' );
 
