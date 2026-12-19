@@ -1,0 +1,16 @@
+{
+  "name": "underglow-wp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Underglow, a website concept for a fictional skin clinic, built with WordPress and Elementor.",
+  "scripts": {
+    "build": "tailwindcss -i src/site.css -o theme/underglow/assets/site.css --minify",
+    "watch": "tailwindcss -i src/site.css -o theme/underglow/assets/site.css --watch",
+    "lint": "find theme plugin -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null",
+    "package": "node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.3",
+    "tailwindcss": "4.3.3"
+  }
+}
