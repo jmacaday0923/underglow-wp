@@ -6,8 +6,7 @@
   "scripts": {
     "build": "tailwindcss -i src/site.css -o theme/underglow/assets/site.css --minify",
     "watch": "tailwindcss -i src/site.css -o theme/underglow/assets/site.css --watch",
-    "lint": "find theme plugin -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null",
-    "package": "node scripts/package.mjs"
+    "lint": "find theme plugin -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.3",
